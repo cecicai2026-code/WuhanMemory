@@ -432,72 +432,80 @@ footer .label { color: var(--text-muted); }
 <section class="sheet" id="problem">
   <div class="num"><span class="label red">01 · The origin and the problem</span><span class="label">From AI-assisted creation to fact-checking</span></div>
   <h2>Why the same input gives different answers</h2>
-  <p class="lede">My first piece of AI-assisted work was a murder-mystery short film, <i>The Man-Eating Manor of London</i>. In the summer of 2025 I joined a research project on AI-generated content (AIGC) at the XLAB lab of Shenzhen University of Advanced Technology. I used four different LLMs to write the script and the prompts, and Dreamina AI to generate the video.</p>
-  <p>The hardest part was keeping the detective's face the same from shot to shot. Even with exactly the same prompt, the results varied wildly. I solved it by generating one definitive reference image of his face and giving it to the tool for every clip. That raised a deeper question for me: how do these tools actually work, and why does the same input give different outputs?</p>
+  <p class="lede">My first piece of AI-assisted work was a murder mystery. In the summer of 2025 I joined a research project on AI-generated content (AIGC) at the XLAB lab of Shenzhen University of Advanced Technology. My final project was a short film set in the Victorian era, <i>The Man-Eating Manor of London</i>. I used four different LLMs to write the script and the prompts, and Dreamina AI to generate the video and still images.</p>
+  <p>Many scenes took several attempts, and the hardest part was keeping the detective's face the same from shot to shot. Even with the same prompt, the faces came out very different. I solved it by generating one definitive reference image of his face and giving it to the tool for every clip. That raised a deeper question for me: how do these tools actually work, and why does the same input give different outputs?</p>
   <h3>Wuhan Memory: a question of trust</h3>
   <p>In the summer of 2026 I started Wuhan Memory. Wuhan is my home city, and the problem was trust. On social media much travel content is promotional and leaves out what is bad about a place. Large language models are easy to ask instead, but they state made-up facts with confidence: opening hours, travel times, even whether a place exists.</p>
-  <p><b>The solution: split the work.</b> The model does what it is good at: understanding the traveller's preferences, and choosing and ordering places from a list of candidates it is given. Everything that has to be true comes from somewhere checkable: place information from a database where every fact has a source and a date, travel times from AMap route planning, and the order of each day's stops and the clock times worked out by the program. If an itinerary fails the checks against this data, it is not shown to the user.</p>
+  <p><b>The solution: split the work.</b> The model does what it is good at: understanding the traveller's preferences, and choosing and ordering places from a list of candidates it is given. Everything that has to be true comes from somewhere checkable: place information from a database where every fact has a source and a date, travel times from AMap route planning, and the order of each day's stops and the clock times worked out by the program. If an itinerary fails the checks against this data, it is not shown to the user. What can't be confirmed stays in, marked “to confirm”.</p>
 </section>
 
 <!-- 02 STATEMENT MAP -->
 <section class="sheet" id="statement">
   <div class="num"><span class="label red">02 · From my statement to working software</span><span class="label">Each point, and where to check it</span></div>
   <h2>What I said, and what you can check</h2>
-  <p>Each thing my personal statement says about the project is quoted on the left, with what exists now on the right and where to find it.</p>
+  <p>Each thing my personal statement says about the project is quoted on the left, word for word, with what exists now on the right and where to find it.</p>
 
   <ol class="claims">
     <li class="claim">
-      <div class="said">“I designed the whole system myself, including its features, the data model and how each part would be implemented.”</div>
+      <div class="said">“I designed the whole system myself, including its features, the data model and how each part would be implemented (the frontend in Next.js, the backend in FastAPI), and AI coding assistants wrote the code. I had very strict rules for the AI to abide by, and I went through the logic of the code it wrote piece by piece and fixed the parts that were wrong.”</div>
       <div class="built">
         <span class="stamp ok">Built</span>
-        <p>A Next.js frontend and a FastAPI backend. The code itself was written by AI coding assistants, but under strict rules I set. I went through the logic of the code piece by piece, fixed the wrong parts, and designed the data model and API contracts. The system includes a map workbench (<code>/map</code>), a 2D / 3D map switch and 446 automated backend tests.</p>
+        <p>A Next.js frontend and a FastAPI backend. My project brief sets the requirements, the order of work and the rules the AI had to follow (never invent place information, never hard-code test results, never rewrite git history). The architecture, data model, API contracts and planning pipeline are each documented, and ten architecture decision records explain each major choice. The backend has 461 automated tests.</p>
         <div class="where">docs/kickoff/claude-code-kickoff.md · docs/architecture/ · docs/adr/ · section 07</div>
       </div>
     </li>
     <li class="claim">
-      <div class="said">“If the model suggests a location, it must be one that is in my database as a verified entry—otherwise, it doesn't get shown.”</div>
+      <div class="said">“…if the model suggests a location it must be one that is in my database as a verified entry - otherwise it doesn't get shown to the user. Every entry has its source and its last verification date.”</div>
       <div class="built">
         <span class="stamp ok">Enforced</span>
-        <p>The model may only choose from a candidate list drawn from the database; any place ID that is not in the database is a validation error, and a plan that still has errors after one fix is not shown. Every place is a JSON file with coordinates and a recorded source for every fact. A data-quality script refuses to import a place with missing coordinates, coordinates outside Wuhan, or a fact without a source.</p>
+        <p>The model may only choose from a candidate list drawn from the database; a place ID that is not in the database is a validation error, and a plan that still has errors after one fix is not shown. Every place is a JSON file in which every fact points to a source (title, link, date read, type) and records <code>lastCheckedAt</code>; changeable facts also have <code>expiresAt</code>. A data-quality script refuses to import a place with missing coordinates or a fact without a source.</p>
         <div class="where">data/pois/ · apps/api/app/data_quality/ · validate.py · section 05</div>
       </div>
     </li>
     <li class="claim">
-      <div class="said">“To deal with hallucinations, I have a rule: if I can't verify a detail, I flag it as ‘unconfirmed’.”</div>
+      <div class="said">“If I can't verify a detail about one of those locations, such as its opening hours, I flag that detail as 'unconfirmed'.”</div>
       <div class="built">
         <span class="stamp ok">Built</span>
-        <p>Inspired by OpenAI's article on why language models hallucinate (like students guessing on a multiple-choice exam rather than saying “I don't know”), every fact carries a verification status. Changeable facts record <code>lastCheckedAt</code> and <code>expiresAt</code> (at most 90 days for opening hours, 365 days for transport). A detail that isn't verified stays in the plan but is marked “to confirm” (待确认), not presented as fact.</p>
-        <div class="where">docs/architecture/data-model.md · /places</div>
+        <p>Every fact carries a verification status. A detail that isn't confirmed stays in the plan but is marked “to confirm” (待确认); a missing one is marked “to fill in”. During validation, unconfirmed information is a warning, not an error, because “not recorded” doesn't mean “closed”.</p>
+        <div class="where">apps/api/app/services/planning/validate.py · /places</div>
       </div>
     </li>
     <li class="claim">
-      <div class="said">“I designed a way to run two models side by side and compare their outputs.”</div>
+      <div class="said">“My 'unconfirmed' label was already letting the app actually say "I don't know".”</div>
       <div class="built">
         <span class="stamp ok">Built</span>
-        <p>A single <code>LLMGateway</code> lets the site switch between models. The <code>/compare</code> page sends identical preferences, candidates and travel data to Qwen and Doubao at the same time. A batch script records, for each run, whether the first draft passed validation, whether it passed after one fix, the error types, walking distance, time taken and tokens, all computed by the program and shown on a scorecard.</p>
-        <div class="where">/compare · apps/api/app/services/llm/ · eval/ · section 06</div>
+        <p>OpenAI's article on why language models hallucinate compares them to students guessing on a multiple-choice exam, and calls details like business hours “arbitrary low-frequency facts”. These are exactly the facts the site never takes from the model: opening hours, tickets and booking come from the database with their status shown, and travel times come from AMap.</p>
+        <div class="where">apps/api/app/services/planning/pipeline.py · ADR 0004</div>
       </div>
     </li>
     <li class="claim">
-      <div class="said">“The route optimisation function…”</div>
+      <div class="said">“My initial version also didn't have a route optimisation function - while it might be quite easy to sequence a few locations in a particular order it wasn't at all clear to me how to do that properly at the time.”</div>
       <div class="built">
         <span class="stamp ok">Built after research</span>
-        <p>At first the model decided the order of each day's stops. To understand the problem I studied the Travelling Salesman Problem on William Cook's interactive website. I tested a one-day itinerary with 8 locations (2,520 possible round trips): the linear programming tool found a route about 25% shorter than my manual “furthest point first” strategy. Human intuition was not optimal. <i>Algorithms to Live By</i> taught me to decide first what to minimise.</p>
+        <p>On William Cook's Travelling Salesman Problem website I learned that a one-day itinerary with 8 locations already has 2,520 possible round trips. I used the site's interactive tool to connect 30 random points with my own “furthest point first” strategy; the optimal route that linear programming found through the same points was about 25% shorter than mine. <i>Algorithms to Live By</i> taught me to decide first what to minimise.</p>
         <p>Wuhan Memory now does this itself: within each day, the program tries every order of the stops (up to 8) using real AMap travel times, and picks the one with the least total travel time, as long as it adds no validation errors. On 199 already-saved days it could compare, it changed the order of 124 and cut total travel time by 10.1% (median 11.7% on the changed days).</p>
         <div class="where">apps/api/app/services/planning/order.py · ADR 0010 · eval/results/route-order-2026-11-18.md</div>
       </div>
     </li>
     <li class="claim">
-      <div class="said">“Their feedback was that the plans didn't feel new and that the logic was quite simple.”</div>
+      <div class="said">“A visitor who wants to do less walking and one who wants to see more will need different itineraries from exactly the same data, and which of them is the best depends entirely on what you're aiming for.”</div>
+      <div class="built">
+        <span class="stamp ok">Built</span>
+        <p>Each request produces up to three plans from the same data, each with an aim the program defines and checks: “The classics” (the 5A-rated sights), “Easy, less walking” (at most 3 stops a day, finished by 17:30, under 2 km on foot) and “Deep culture” (cultural places, full suggested visit time). The route-order step minimises total travel time; other aims are a next step.</p>
+        <div class="where">apps/api/app/services/planning/emphasis.py · ADR 0005</div>
+      </div>
+    </li>
+    <li class="claim">
+      <div class="said">“The app is currently integrated with Amap (Gaode Maps). Friends and family who tried it found it very useful, but also pointed out that the itineraries weren't creative enough.”</div>
       <div class="built">
         <span class="stamp part">Open problem</span>
-        <p>Friends and family found the app useful but said the itineraries weren't creative enough (my own account of their feedback). The database has 10 places, which limits the model's options. Next steps: more places, reasons backed by evidence, and alternatives for each stop.</p>
-        <div class="where">README.md, “Planned”</div>
+        <p>Maps use the AMap JavaScript API with a 2D / 3D switch; walking, bus and metro, and driving routes come from AMap's route planning service. The friends-and-family feedback is my own account. The database has 10 places, which limits the model's options; next steps are more places, reasons backed by evidence, and alternatives for each stop.</p>
+        <div class="where">packages/map-core/ · apps/api/app/services/routing/ · README.md, “Planned”</div>
       </div>
     </li>
   </ol>
 
-  <div class="note pencil">Also built: payment hints for each place; read-only share pages; saved trips with versions; a full English version of the site; a 3D darkroom-desk interface; and a “public mode” that protects the site and its model budget when other people use it.</div>
+  <div class="note pencil">Also built, though not described in my statement: side-by-side comparison of two models (Qwen and Doubao) on the same request, with a batch evaluation (section 06); payment hints for each place; read-only share pages; saved trips with versions; a full English version of the site; a 3D darkroom-desk interface; and a “public mode” that protects the site and its model budget when other people use it.</div>
 </section>
 
 <!-- 03 TOUR -->
@@ -737,7 +745,7 @@ footer .label { color: var(--text-muted); }
     <div class="card">
       <div class="label red">Order of work</div>
       <h3>Statement features first</h3>
-      <p>I split the work into blocks and put the features from my statement first: data quality, model switching, validation and the model comparison. The 3D interface came last, so the core would exist even if time ran out.</p>
+      <p>I split the work into blocks and built the core first: data quality, model switching, validation and the model comparison. The 3D interface came last, so the core would exist even if time ran out.</p>
     </div>
     <div class="card">
       <div class="label red">ADR 0007</div>
@@ -787,19 +795,20 @@ footer .label { color: var(--text-muted); }
 <section class="sheet" id="academic">
   <div class="num"><span class="label red">09 · Academic motivation and future goals</span><span class="label">Why HKUST</span></div>
   <h2>What I want to learn next</h2>
-  <p class="lede">This project leads directly to my application for Data Science and Technology (JS5102) at HKUST.</p>
-  <p>The programme says it trains students to understand data problems, model them mathematically, design efficient algorithms and interpret the results. Building Wuhan Memory, I had to guess at each of these steps.</p>
+  <p class="lede">I am applying to JS5102 Science (Group A), with Data Science and Technology as my intended major, and to JS5260 Industrial Engineering and Decision Analytics.</p>
+  <h3>Data Science and Technology</h3>
+  <p>The programme is run jointly by the Department of Mathematics and the Department of Computer Science and Engineering, and trains students to understand data problems, model them mathematically, design efficient algorithms and interpret the results. Building Wuhan Memory, I had to guess at each of these steps.</p>
   <ul>
-    <li><b>Statistical Inference.</b> My <code>lastCheckedAt</code> dates record when a fact was checked, but they don't say how much to trust the record. Statistical inference would teach me how to put a mathematical measure on the reliability of a data entry.</li>
-    <li><b>Entering through Science (Group A)</b> suits me: the first-year calculus and Python courses build on my A-Level Mathematics (A*), Further Mathematics and Physics.</li>
+    <li><b>Statistical Inference.</b> My last verification dates record when a fact was checked, but they can't say how far an entry can be trusted. Statistical inference would teach me how to put a number on that.</li>
+    <li><b>Entering through Science (Group A)</b> suits me: the first-year courses in calculus and Python fit my strengths in Maths, Further Maths and Physics. Whichever related major I explore along the way (Data Analytics and Artificial Intelligence in Science, or Mathematics and Economics), Data Science and Technology is my goal.</li>
+    <li><b>Capstone.</b> I hope to return to the problem that started all of this: how to tell genuine travel information apart from paid promotion.</li>
   </ul>
   <h3>Industrial Engineering and Decision Analytics (JS5260)</h3>
-  <p>My application to Industrial Engineering and Decision Analytics comes from the same realisation. The department describes its field as “the engineering of making smart decisions”, which is exactly the piece Wuhan Memory was missing. A one-day itinerary is a small system with constraints on opening hours, travel time and total time.</p>
-  <p>I recognised the same thing on the Student Council, where I was Head of the Arts and Sports Department and am now Vice President. Organising events for the Mid-Autumn Festival, Halloween and Christmas meant working with tight budgets, few helpers and little time. I learned to judge how long things take and always to have a back-up plan. But, as <i>Algorithms to Live By</i> made me see, experience only told me what tends to work, never why.</p>
+  <p>The department describes its field as “the engineering of making smart decisions”, and that is the part Wuhan Memory is missing. A one-day itinerary is a very small system with constraints on opening hours, travel time and total time available. The same applied to the festival schedules I put together on the Student Council (where I was Head of the Arts and Sports Department and am now Vice President), with a tight budget and too few helpers. Experience made me better at planning, but it only ever told me what tends to work, never why.</p>
   <ul>
-    <li><b>Prescriptive Analytics</b> would teach me how to find the best option when there are far too many to check one by one. Trying every order works for 8 stops a day; it would not work for a city's worth of places.</li>
+    <li><b>Prescriptive Analytics</b>, in the Decision Analytics major, would teach me how to find the best option when there are far too many to check one by one. Trying every order works for 8 stops a day; it would not work for a city's worth of places.</li>
     <li><b>Microeconomics</b>, a required course, builds on my A-Level Economics.</li>
-    <li><b>Capstone.</b> I hope to return to the problem that started all of this: telling genuine travel information apart from paid promotion.</li>
+    <li><b>Decision Analytics Final Year Project:</b> a chance to apply these methods to a real problem.</li>
   </ul>
 </section>
 
@@ -807,7 +816,7 @@ footer .label { color: var(--text-muted); }
 <section class="sheet" id="conclusion">
   <div class="num"><span class="label red">10 · Conclusion</span><span class="label">Two problems</span></div>
   <h2>Looking for the answers</h2>
-  <p class="lede">A year ago I was struggling to keep a detective's face the same across AI-generated video shots. This year I was trying to stop a language model from making up opening hours. I still cannot fully explain either problem mathematically. I hope to find the answers at HKUST.</p>
+  <p class="lede">A year ago I was struggling to keep a detective's face the same from one shot to the next, and this year I was trying to stop a model from making up opening hours. I still can't fully explain either of those two problems. I hope to find the answers at HKUST.</p>
 </section>
 
 <!-- 09 LIMITS -->
