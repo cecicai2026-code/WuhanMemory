@@ -433,7 +433,7 @@ footer .label { color: var(--text-muted); }
   <div class="num"><span class="label red">01 · The origin and the problem</span><span class="label">From AI-assisted creation to fact-checking</span></div>
   <h2>Is what the AI made good, or honest?</h2>
   <p class="lede">My first piece of AI-assisted work was a murder mystery. In the summer of 2025 I was part of a research project on AI-generated content (AIGC) at the XLAB lab of Shenzhen University of Advanced Technology. Our final project was a short film set in the Victorian era, <i>The Man-Eating Manor of London</i>. I used four different LLMs to write the script and the prompts, and Dreamina AI to generate the video and still images.</p>
-  <p>The biggest problem was that the detective's face was all over the place: even with the same prompt, the faces came out very different. We fixed it by generating one definitive image of his face and using it as a reference for every video clip. After that project I wanted to know how these tools work underneath, and how to judge whether something made by AI is good or honest.</p>
+  <p>The biggest problem was that the detective's face was all over the place: even with the same prompt, the faces came out very different. We fixed it by generating one definitive image of his face and using it as a reference for every video clip. That project got me thinking about how these tools actually work, and how to judge whether something made by AI is good or honest.</p>
   <h3>Wuhan Memory: a question of trust</h3>
   <p>In the summer of 2026 I started Wuhan Memory. Wuhan is my home city, and the problem was trust. On social media much travel content is paid promotion that ignores the real downsides of a place. Large language models are easy to ask instead, but they state made-up facts with confidence: opening hours, travel times, even whether a place exists.</p>
   <p><b>The solution: split the work.</b> The model does what it is good at: understanding the traveller's preferences, and choosing places from a list of candidates it is given. Everything that has to be true comes from somewhere checkable: place information from a database where every fact has a source and a date, travel times from AMap route planning, and the order of each day's stops and the clock times worked out by the program. If an itinerary fails the checks against this data, it is not shown to the user. What can't be confirmed stays in, marked “to confirm”.</p>
@@ -447,7 +447,7 @@ footer .label { color: var(--text-muted); }
 
   <ol class="claims">
     <li class="claim">
-      <div class="said">“I designed the whole system myself, including its features, the data model and how each part would be implemented (Next.js frontend, FastAPI backend), and AI coding assistants wrote the code. I gave them strict rules, went through the logic of their code piece by piece and fixed the parts that were wrong.”</div>
+      <div class="said">“I designed the whole system myself, including its features, the data model and how each part would be implemented (the frontend in Next.js, the backend in FastAPI), and AI coding assistants wrote the code. I had very strict rules for the AI to abide by, and I went through the logic of the code it wrote piece by piece and fixed the parts that were wrong.”</div>
       <div class="built">
         <span class="stamp ok">Built</span>
         <p>A Next.js frontend and a FastAPI backend. My project brief sets the requirements, the order of work and the rules the AI had to follow (never invent place information, never hard-code test results, never rewrite git history). The architecture, data model, API contracts and planning pipeline are each documented, and ten architecture decision records explain each major choice. The backend has 461 automated tests.</p>
@@ -455,7 +455,7 @@ footer .label { color: var(--text-muted); }
       </div>
     </li>
     <li class="claim">
-      <div class="said">“…the model can only suggest a location that is a verified entry in my database, and anything else is not shown to the user. Every entry records its source and the date I last checked it.”</div>
+      <div class="said">“…if the model suggests a location it must be one that is in my database as a verified entry - otherwise it doesn't get shown to the user. Every entry has its source and its last verification date.”</div>
       <div class="built">
         <span class="stamp ok">Enforced</span>
         <p>The model may only choose from a candidate list drawn from the database; a place ID that is not in the database is a validation error, and a plan that still has errors after one fix is not shown. Every place is a JSON file in which every fact points to a source (title, link, date read, type) and records <code>lastCheckedAt</code>; changeable facts also have <code>expiresAt</code>. A data-quality script refuses to import a place with missing coordinates or a fact without a source.</p>
@@ -463,7 +463,7 @@ footer .label { color: var(--text-muted); }
       </div>
     </li>
     <li class="claim">
-      <div class="said">“If I can't confirm a detail, such as opening hours, it is marked 'unconfirmed'.” … “My 'unconfirmed' label already lets the app say "I don't know".”</div>
+      <div class="said">“If I can't verify a detail about one of those locations, such as its opening hours, I flag that detail as 'unconfirmed'.” … “My 'unconfirmed' label was already letting the app actually say "I don't know".”</div>
       <div class="built">
         <span class="stamp ok">Built</span>
         <p>Every fact carries a verification status. A detail that isn't confirmed stays in the plan but is marked “to confirm” (待确认); a missing one is marked “to fill in”. In validation, unconfirmed information is a warning, not an error, because “not recorded” doesn't mean “closed”. Opening hours, tickets and booking are never taken from the model; they come from the database with their status shown.</p>
@@ -471,7 +471,7 @@ footer .label { color: var(--text-muted); }
       </div>
     </li>
     <li class="claim">
-      <div class="said">“He writes that big data sources "can be loaded with junk and spam" and advises researchers to "understand as much as possible about how your data were created".” (on Matthew Salganik's <i>Bit by Bit</i>)</div>
+      <div class="said">“He points out that big data sources "can be loaded with junk and spam" and the advice he gives is to "understand as much as possible about how your data were created".” (on Matthew Salganik's <i>Bit by Bit</i>)</div>
       <div class="built">
         <span class="stamp ok">Recorded</span>
         <p>For every fact the database records how it was created: the type of source (official site, government site, travel platform, news report), its link and the date it was read, how it was verified, and when it expires. The place profiles show all of this under each fact, so a reader can judge it.</p>
@@ -479,7 +479,7 @@ footer .label { color: var(--text-muted); }
       </div>
     </li>
     <li class="claim">
-      <div class="said">“The app can switch between models (Qwen and Doubao), so I also designed a way to run two models on the same request and compare their itineraries.”</div>
+      <div class="said">“Given that the app can switch between different models (Qwen, Doubao etc), I also designed a way to run two models on the same request and compare their itineraries.”</div>
       <div class="built">
         <span class="stamp ok">Built</span>
         <p>All model calls go through one <code>LLMGateway</code>, so Qwen and Doubao can be switched with one click. The <code>/compare</code> page sends one request to both at the same time, with identical preferences, candidate places and travel data, and shows both trips side by side with a scorecard computed by the program. A batch script runs a set of requests through both models and writes result files.</p>
@@ -487,23 +487,23 @@ footer .label { color: var(--text-muted); }
       </div>
     </li>
     <li class="claim">
-      <div class="said">“Experiment is where my model comparison is weakest. I ran three small batch comparisons of Qwen and Doubao with identical inputs, but with only 10 places and 10 requests the results cannot show which model is better.” … “I still can't tell whether one of my two models is better than the other or just lucky.”</div>
+      <div class="said">“…the experiment part is exactly the sort of thing that is missing in relation to my model comparison …” and “I find it very difficult to tell whether one of my two models is genuinely better than the other or just lucky.”</div>
       <div class="built">
         <span class="stamp part">Open problem</span>
-        <p>Like the TravelPlanner benchmark, every plan is checked against a list of clear rules. The three batch runs, with identical inputs for both models, are committed as result files. With only 10 requests over 10 places, mostly one run each, they deliberately draw no conclusion about which model is better (section 06).</p>
+        <p>Like the TravelPlanner benchmark, every plan is checked against a list of clear rules. But the batch evaluation has only 10 requests over 10 places, mostly one run each, so the evaluation deliberately draws no conclusion about which model is better (section 06).</p>
         <div class="where">eval/requests.json · eval/results/</div>
       </div>
     </li>
     <li class="claim">
-      <div class="said">“My first version also had no route optimisation. Putting a few places in order is easy, but at the time I did not know how to do it properly.” … “My app now orders each day's stops by trying every possible order, which works for eight stops but not for a whole city.”</div>
+      <div class="said">“My initial version also didn't have a route optimisation function - while it might be quite easy to sequence a few locations in a particular order it wasn't at all clear to me how to do that properly at the time.”</div>
       <div class="built">
-        <span class="stamp ok">Built</span>
+        <span class="stamp ok">Built since</span>
         <p>Within each day, the program now tries every order of the stops (up to 8) using real AMap travel times, and picks the one with the least total travel time, as long as it adds no validation errors. On 199 already-saved days it could compare, it changed the order of 124 and cut total travel time by 10.1% (median 11.7% on the changed days).</p>
         <div class="where">apps/api/app/services/planning/order.py · ADR 0010 · eval/results/route-order-2026-11-18.md</div>
       </div>
     </li>
     <li class="claim">
-      <div class="said">“It is integrated with Amap (Gaode Maps). Friends who tried it found it useful, but said the itineraries weren't creative enough, because there were too few locations and the AI's planning logic was simple.”</div>
+      <div class="said">“The app is currently integrated with Amap (Gaode Maps). Friends who tried it found it very useful, but also pointed out that the itineraries weren't creative enough. That's really down to the limited number of locations available and the rather simplistic logic the AI uses to create the plans.”</div>
       <div class="built">
         <span class="stamp part">Open problem</span>
         <p>Maps use the AMap JavaScript API with a 2D / 3D switch; walking, bus and metro, and driving routes come from AMap's route planning service. The friends' feedback is my own account. The database has 10 places, which limits the model's options; next steps are more places, reasons backed by evidence, and alternatives for each stop.</p>
@@ -804,19 +804,19 @@ footer .label { color: var(--text-muted); }
   <h2>What I want to learn next</h2>
   <p class="lede">I am applying to Lingnan University for Data Science (JS7225), Social Data Science (JS7307) and Business Analytics and Innovation (JS7212), and to the self-financed Innovative Design and Artificial Intelligence programme.</p>
   <h3>BSc (Hons) in Data Science (JS7225)</h3>
-  <p>The programme combines computer science, statistics and AI with “a strong liberal arts foundation”, and looks for students who can “hypothesise, experiment, and tell stories with data”. Experiment is where my model comparison is weakest: three small batch runs with identical inputs, but only 10 places and 10 requests. The TravelPlanner paper (ICML 2024) shows how a larger test works: every plan is checked against a list of clear rules, and even GPT-4 produced a fully successful plan only 0.6 percent of the time. Wuhan Memory already checks every plan against rules; what it lacks is a test large enough to say which model is better.</p>
+  <p>The programme combines computer science, statistics and AI with “a strong liberal arts foundation”, and looks for students who can “hypothesise, experiment, and tell stories with data”. The experiment is what my model comparison is missing. The TravelPlanner paper (ICML 2024) shows how to do it: every plan is checked against a list of clear rules, and even GPT-4 produces a fully successful plan only 0.6 percent of the time. Wuhan Memory already checks every plan against rules; what it lacks is an experiment large enough to say anything.</p>
   <ul>
-    <li><b>Generative AI</b>, the course every first-year student takes, covers how to evaluate these models and the ethics of using them. It would help me run my comparison properly.</li>
-    <li><b>Telling stories with data.</b> My itineraries were correct, and my friends still found them dull.</li>
-    <li><b>Visual studies electives</b> on new media aesthetics and data visualisation.</li>
+    <li><b>Generative AI</b>, the course every first-year student takes, covers how to evaluate these models and the ethics of using them. It could help me run properly the comparison I have so far only built at a small scale.</li>
+    <li><b>Telling stories with data.</b> My app's itineraries were correct, but my friends didn't find them creative.</li>
+    <li><b>Visual studies electives</b> on new media aesthetics and data visualisation, which connect with my photography.</li>
     <li><b>Capstone: “Best Practices of Data Science”</b> follows the whole process from collecting data to explaining the results to different audiences, with cases from areas such as GIS and economics. Wuhan Memory is a map-based project and I also study Economics, so I'd like to work on those cases with classmates from other subjects and with the practitioners Lingnan invites to teach.</li>
   </ul>
   <p>After I graduate I hope to work in AI and data, testing whether AI tools such as travel and map apps give answers you can rely on.</p>
   <h3>Social Data Science, Business Analytics and Innovation, and Innovative Design and AI</h3>
   <ul>
-    <li><b>Social Data Science (JS7307)</b> pairs School of Data Science courses such as programming and data mining with a social science concentration, and its Economics concentration links to the subject I study now. Telling paid reviews from real ones is the kind of question <i>Bit by Bit</i> is about.</li>
-    <li><b>Business Analytics and Innovation (JS7212)</b> includes operations management, information systems and AI. Wuhan Memory orders each day's stops by trying every possible order, which works for eight stops but not for a whole city. That is an operations management problem.</li>
-    <li><b>Innovative Design and Artificial Intelligence</b> combines design thinking and human-computer interaction with systems engineering. On the Student Council, where I was Head of the Arts and Sports Department and am now Vice President, I start every event plan by asking who it is for, since an event only works if students want to come. I would like to learn to design an app the same way.</li>
+    <li><b>Social Data Science (JS7307).</b> The Economics concentration combines School of Data Science courses such as programming and data mining with the subject I study now. Telling genuine recommendations apart from paid promotion is a social data problem, which is what <i>Bit by Bit</i> is about.</li>
+    <li><b>Business Analytics and Innovation (JS7212)</b> covers operations management, information systems and AI. Route optimisation, the step I added to Wuhan Memory most recently, is an operations management problem.</li>
+    <li><b>Innovative Design and Artificial Intelligence</b> combines design thinking and human-computer interaction with systems engineering. On the Student Council, where I was Head of the Arts and Sports Department and am now Vice President, I started every festival plan by asking who the event was for. I'd like to learn to design an app in the same way.</li>
   </ul>
 </section>
 
@@ -824,7 +824,7 @@ footer .label { color: var(--text-muted); }
 <section class="sheet" id="conclusion">
   <div class="num"><span class="label red">10 · Conclusion</span><span class="label">Two open questions</span></div>
   <h2>Looking for the answers</h2>
-  <p class="lede">I am still trying to make the itineraries my app gives my friends more creative, and I still can't tell whether one of my two models is better than the other or just lucky. I hope to work on both at Lingnan.</p>
+  <p class="lede">To this day I'm still struggling with how to make the itineraries my app gives my friends more creative, and I find it very difficult to tell whether one of my two models is genuinely better than the other or just lucky. I hope to find the answers at Lingnan University.</p>
 </section>
 
 <!-- 09 LIMITS -->
